@@ -1,0 +1,1 @@
+export { default as useHistoryStorage } from './useHistoryStorage'
