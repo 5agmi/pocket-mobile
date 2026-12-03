@@ -11,13 +11,12 @@ export default function Welcome() {
 
   const { history, loading, makeEntry, dropEntry } = useHistoryStorage()
 
-  // function used to insert new entry to history when doesn't exists
-  const handleInsert = () => {
-    if (!url.trim()) return
-    
-    makeEntry(url)
+  const handleConnect = async (target: string) => {
+    const saved = await makeEntry(target)
+    if (!saved) return
+
     setUrl('')
-    router.push('(home)')
+    router.push('/(home)')
   }
 
   if (loading) {
@@ -52,11 +51,14 @@ export default function Welcome() {
                 placeholderTextColor="#A0A0A0"
                 value={url}
                 onChangeText={setUrl}
-                onSubmitEditing={handleInsert}
+                onSubmitEditing={() => handleConnect(url)}
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="url"
                 returnKeyType="done"
               />
               <TouchableOpacity
-                onPress={handleInsert}
+                onPress={() => handleConnect(url)}
                 className="ml-2 p-1.5 rounded-md active:opacity-75"
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               >
@@ -86,26 +88,29 @@ export default function Welcome() {
             </Text>
           ) : (
             <View className="gap-2">
-              <Text className='text-gray-500 text-lg font-semibold mb-4'>Past Connections</Text>
+              <Text className="text-gray-500 text-lg font-semibold mb-4">
+                Past Connections
+              </Text>
               {Object.keys(history).map((item) => (
-                <Pressable
+                <View
                   key={item}
-                  onPress={handleInsert}
-                  className="flex-row items-center justify-between bg-white/30 p-4 rounded-md"
+                  className="flex-row items-center justify-between bg-white/30 rounded-md overflow-hidden"
                 >
-                  <Text className="text-white text-xl">{item}</Text>
-
-                  {/* Prevent press propagation to parent */}
                   <Pressable
-                    onPress={(e) => {
-                      e.stopPropagation();
-                      dropEntry(item);
-                    }}
+                    onPress={() => handleConnect(item)}
+                    className="flex-1 p-4"
+                  >
+                    <Text className="text-white text-xl">{item}</Text>
+                  </Pressable>
+
+                  <Pressable
+                    onPress={() => dropEntry(item)}
+                    className="p-4"
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   >
                     <Ionicons name="close" size={24} color="#fff" />
                   </Pressable>
-                </Pressable>
-
+                </View>
               ))}
             </View>
           )}

@@ -12,51 +12,51 @@ import * as SecureStore from 'expo-secure-store';
 import { usePreventScreenCapture } from 'expo-screen-capture';
 import '@/global.css'
 
-SplashScreen.preventAutoHideAsync().catch(() => {});
+// SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
-  const [isConfigReady, setIsConfigReady] = useState(false);
-  const [lockOnStart, setLockOnStart] = useState(false);
+  // const [isConfigReady, setIsConfigReady] = useState(false);
+  // const [lockOnStart, setLockOnStart] = useState(false);
 
   const { colorScheme } = useColorScheme();
   const isDarkTheme = colorScheme === 'dark';
 
   usePreventScreenCapture();
 
-  useEffect(() => {
-    let isMounted = true;
+  // useEffect(() => {
+  //   let isMounted = true;
 
-    async function prepareLockConfig() {
-      try {
-        const saved = await SecureStore.getItemAsync('biometric_lock_enabled');
-        if (isMounted) {
-          setLockOnStart(saved === 'true');
-        }
-      } catch (error) {
-        console.warn('Failed to read biometric_lock_enabled:', error);
-      } finally {
-        if (isMounted) {
-          setIsConfigReady(true);
-        }
-      }
-    }
+  //   async function prepareLockConfig() {
+  //     try {
+  //       const saved = await SecureStore.getItemAsync('biometric_lock_enabled');
+  //       if (isMounted) {
+  //         setLockOnStart(saved === 'true');
+  //       }
+  //     } catch (error) {
+  //       console.warn('Failed to read biometric_lock_enabled:', error);
+  //     } finally {
+  //       if (isMounted) {
+  //         setIsConfigReady(true);
+  //       }
+  //     }
+  //   }
 
-    prepareLockConfig();
+  //   prepareLockConfig();
 
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+  //   return () => {
+  //     isMounted = false;
+  //   };
+  // }, []);
 
-  useEffect(() => {
-    if (isConfigReady) {
-      SplashScreen.hideAsync().catch(() => {});
-    }
-  }, [isConfigReady]);
+  // useEffect(() => {
+  //   if (isConfigReady) {
+  //     SplashScreen.hideAsync().catch(() => {});
+  //   }
+  // }, [isConfigReady]);
 
-  if (!isConfigReady) {
-    return null;
-  }
+  // if (!isConfigReady) {
+  //   return null;
+  // }
 
   return (
     <Provider store={store}>
@@ -64,7 +64,7 @@ export default function RootLayout() {
         <GestureHandlerRootView style={{ flex: 1 }}>
           <ThemeProvider value={isDarkTheme ? DarkTheme : DefaultTheme}>
             <StatusBar style={isDarkTheme ? 'light' : 'dark'} />
-            <Lockscreen lockOnStart={lockOnStart}>
+            {/* <Lockscreen lockOnStart={lockOnStart}> */}
               <Stack
                 screenOptions={{
                   headerStyle: {
@@ -76,7 +76,7 @@ export default function RootLayout() {
                   },
                 }}
               />
-            </Lockscreen>
+            {/* </Lockscreen> */}
           </ThemeProvider>
         </GestureHandlerRootView>
       </SafeAreaProvider>

@@ -1,83 +1,65 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import AsyncStorage from "@react-native-async-storage/async-storage"
-import { HistoryState, LoadHistoryInterface } from "./types"
 import { useDispatch } from "react-redux";
 import { setBaseURL } from "@/features/baseQuery";
+import { isHistoryState, cleanUrl } from "@/utils/historyUtils";
 
 const STORAGE_KEY = "connection_history"
-
-function isHistoryState(value: unknown): value is HistoryState {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return false;
-  }
-  return Object.values(value).every((v) => typeof v === 'string');
-}
-
-const loadHistory: LoadHistoryInterface = async (storageKey, setHistory, setLoading) => {
-  try {
-    const storedHistory = await AsyncStorage.getItem(storageKey);
-    if (storedHistory !== null) {
-      const parsed: unknown = JSON.parse(storedHistory);
-
-      if (isHistoryState(parsed)) setHistory(parsed)
-      else console.warn('Stored history did not match HistoryState shape')
-    }
-  } catch (e) {
-    console.error('Failed to load history from AsyncStorage', e);
-  } finally {
-    setLoading(false);
-  }
-};
+export type HistoryState = Record<string, string>
 
 export default function useHistoryStorage() {
   const [history, setHistory] = useState<HistoryState>({})
   const [loading, setLoading] = useState<boolean>(true)
 
   const dispatch = useDispatch()
-
-  const saveHistory = async () => {
-    if (!loading) {
-      setLoading(true)
-
-      try {
-        await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(history))
-      } catch (e) {
-        console.error("Failed to save history to AsyncStorage", e)
-      } finally {
-        setLoading(false)
-      }
-    }
-  }
+  const historyRef = useRef<HistoryState>(history)
 
   // Load history from AsyncStorage on component mount
   useEffect(() => {
-    loadHistory(STORAGE_KEY, setHistory, setLoading)
+    AsyncStorage.getItem(STORAGE_KEY).then(raw => {
+      if (!raw) return
+
+      const parsed: unknown = JSON.parse(raw)
+      if (isHistoryState(parsed)) {
+        historyRef.current = parsed
+        setHistory(parsed)
+      }
+    })
+      .catch((e) => console.error('Failed to load history from AsyncStorage', e))
+      .finally(() => setLoading(false))
   }, [])
 
-  // Insert history entry if not exist
-  const makeEntry = (url: string) => {
-    // checking if entry already exists, if not...
-    const isEntryExist = Object.keys(history).length !== 0 || Object.hasOwn(history, url)
-    if (!isEntryExist) {
-      setHistory(prev => ({ ...prev, [url]: url }))
-      saveHistory()
+  const writeHistory = async (next: HistoryState) => {
+    historyRef.current = next
+    setHistory(next)
+
+    try {
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch (e) {
+      console.error("Failed to save history:", e);
     }
+  }
+
+  const makeEntry = async (rawUrl: string): Promise<string | null> => {
+    const url = cleanUrl(rawUrl)
+    if (!url) return null
+
+    const current = historyRef.current
+    if (!Object.hasOwn(current, url)) writeHistory({ ...current, [url]: url })
 
     dispatch(setBaseURL(url))
-  };
+    return url
+  }
 
-  const dropEntry = async (url: string): Promise<void> => {
-    const isEntryExist = Object.keys(history).length !== 0 || Object.hasOwn(history, url)
-    if (!isEntryExist) return
+  const dropEntry = async (rawUrl: string): Promise<void> => {
+    const url = cleanUrl(rawUrl)
+    const current = historyRef.current
+    if (!url || !Object.hasOwn(current, url)) return
 
-    setHistory(prev => {
-      const newHistory = { ...prev };
-      delete newHistory[url];
-      return newHistory;
-    })
-
-    saveHistory()
-  };
+    const nextHistory = { ...current }
+    delete nextHistory[url]
+    await writeHistory(nextHistory)
+  }
 
   return { history, loading, makeEntry, dropEntry }
 }
