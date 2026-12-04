@@ -44,7 +44,7 @@ export default function Scanner() {
       }
 
       Vibration.vibrate(50);
-      router.push('/(home)');
+      router.replace('/(home)');
       setTimeout(() => setScanned(false), 3000);
   };
 
@@ -57,7 +57,7 @@ export default function Scanner() {
 
       {/* QR Scanner Viewport */}
       <View
-        className="mt-24 border-[3px] border-gray-400/50 rounded-xl"
+        className="border-[3px] border-gray-400/50 rounded-xl"
         style={{
           width: 280,
           height: 280,

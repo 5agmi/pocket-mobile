@@ -16,7 +16,7 @@ export default function Welcome() {
     if (!saved) return
 
     setUrl('')
-    router.push('/(home)')
+    router.replace('/(home)')
   }
 
   if (loading) {

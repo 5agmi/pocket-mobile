@@ -21,7 +21,7 @@ export default function RootLayout() {
   const { colorScheme } = useColorScheme();
   const isDarkTheme = colorScheme === 'dark';
 
-  usePreventScreenCapture();
+  // usePreventScreenCapture();
 
   // useEffect(() => {
   //   let isMounted = true;
@@ -65,17 +65,26 @@ export default function RootLayout() {
           <ThemeProvider value={isDarkTheme ? DarkTheme : DefaultTheme}>
             <StatusBar style={isDarkTheme ? 'light' : 'dark'} />
             {/* <Lockscreen lockOnStart={lockOnStart}> */}
-              <Stack
-                screenOptions={{
-                  headerStyle: {
-                    backgroundColor: isDarkTheme ? 'black' : 'white',
-                  },
-                  headerTintColor: isDarkTheme ? 'white' : 'black',
-                  contentStyle: {
-                    backgroundColor: isDarkTheme ? 'black' : 'white',
-                  },
+            <Stack
+              screenOptions={{
+                headerStyle: {
+                  backgroundColor: isDarkTheme ? 'black' : 'white',
+                },
+                headerTintColor: isDarkTheme ? 'white' : 'black',
+                contentStyle: {
+                  backgroundColor: isDarkTheme ? 'black' : 'white',
+                },
+              }}
+            >
+              <Stack.Screen name="index" options={{ headerShown: false }} />
+              <Stack.Screen
+                name="scanner"
+                options={{
+                  title: 'Scanner',
                 }}
               />
+              <Stack.Screen name="(home)" options={{ headerShown: false }} />
+            </Stack>
             {/* </Lockscreen> */}
           </ThemeProvider>
         </GestureHandlerRootView>

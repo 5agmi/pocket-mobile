@@ -1,7 +1,66 @@
-import { Stack } from "expo-router";
+import SearchButton from "@/components/common/SearchButton";
+import { Ionicons } from "@expo/vector-icons";
+import { Tabs } from "expo-router";
 
-export default function HomeLayout() {
+export default function TabLayout() {
+
     return (
-        <Stack />
+        <Tabs
+            screenOptions={{
+                tabBarStyle: {
+                    backgroundColor: '#000000',  // Dark background for tab bar
+                    borderTopColor: '#444',      // Lighter border for better contrast
+                    paddingTop: 3,              // Increased padding for better alignment
+                    paddingBottom: 3,           // Added padding for better spacing
+                },
+                headerStyle: { backgroundColor: '#000000' },
+                sceneStyle: { backgroundColor: '#000000' },
+                headerTitle: 'Pocket Library', // Title in the header
+                headerTitleStyle: {
+                    color: '#fff',              // White text color for the title
+                    fontSize: 20,                // A bit larger font size for the title
+                    fontWeight: 'medium',          // Make the title bold
+                },
+                headerRight: () => <SearchButton />,
+                tabBarShowLabel: false,           // Hide labels on tabs
+                tabBarActiveTintColor: '#fff',   // White color for active tab icon
+                tabBarInactiveTintColor: '#888', // Lighter color for inactive tab icon
+            }}
+        >
+            <Tabs.Screen
+                name="index"
+                options={{
+                    title: "Home",
+                    tabBarIcon: ({ color }) => <Ionicons name="home-outline" size={22} color={color} />
+                }}
+            />
+            {/* <Tabs.Screen
+                name="feed"
+                options={{
+                    headerShown: false,
+                    title: "Feed",
+                    tabBarIcon: ({ color }) => <Ionicons name="image-outline" size={22} color={color} />
+                }}
+            />
+            <Tabs.Screen
+                name="notifications"
+                options={{
+                    title: "Notifications",
+                    tabBarIcon: ({ color }) => <Ionicons name="notifications-outline" size={22} color={color} />
+                }}
+            /> */}
+            <Tabs.Screen
+                name="settings"
+                options={{
+                    title: "Settings",
+                    headerShown: false,
+                    tabBarIcon: ({ color }) => <Ionicons name="settings-outline" size={22} color={color} />
+                }}
+            />
+
+            <Tabs.Screen name="[...media]" options={{ href: null }} />
+            {/* <Tabs.Screen name="search" options={{ href: null }} />
+            <Tabs.Screen name="watch" options={{ href: null, headerShown: false, tabBarStyle: { display: 'none' } }} /> */}
+        </Tabs>
     )
 }

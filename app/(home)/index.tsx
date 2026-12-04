@@ -1,9 +1,11 @@
-import { Text, View } from "react-native";
+import { Redirect } from "expo-router";
 
-export default function Home() {
+export default function HomeRedirect() {
     return (
-        <View>
-            <Text>Hello Home</Text>
-        </View>
+        <Redirect
+            href={{
+                pathname: '/[...media]',
+                params: { media: ['media'] }
+            }} />
     )
 }
