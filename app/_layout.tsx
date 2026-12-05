@@ -6,7 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import * as SplashScreen from 'expo-splash-screen';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ThemeProvider, DarkTheme, DefaultTheme, Stack } from 'expo-router';
-import Lockscreen from '@/components/ui/Lockscreen';
+import { Lockscreen } from '@/components/ui';
 import { useEffect, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { usePreventScreenCapture } from 'expo-screen-capture';

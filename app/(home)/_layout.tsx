@@ -1,4 +1,4 @@
-import SearchButton from "@/components/common/SearchButton";
+import { SearchButton } from "@/components/common";
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 

@@ -1,4 +1,4 @@
-import { Divider } from "@/components/ui";
+import { Divider } from "@/components/common";
 import { useHistoryStorage } from "@/hooks";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -29,7 +29,7 @@ export default function Welcome() {
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      // behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       className="flex-1"
     >
       <View className="flex-1 justify-center items-center px-6">
