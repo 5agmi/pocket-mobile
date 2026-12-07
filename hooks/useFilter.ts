@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
 import AsyncStorage from "@react-native-async-storage/async-storage"
-import { FilterState } from "./types"
+import { FilterState } from "@/types/core"
 
 const FILTER_KEY = "filter"
 

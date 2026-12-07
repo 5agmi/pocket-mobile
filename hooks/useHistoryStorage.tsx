@@ -2,10 +2,24 @@ import { useEffect, useRef, useState } from "react"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { useDispatch } from "react-redux";
 import { setBaseURL } from "@/features/baseQuery";
-import { isHistoryState, cleanUrl } from "@/utils/historyUtils";
 
 const STORAGE_KEY = "connection_history"
 export type HistoryState = Record<string, string>
+
+function cleanUrl(raw: string): string {
+  const s = raw.trim().replace(/\/+$/, "");
+  if (!s) return "";
+  return /^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//.test(s) ? s : `http://${s}`;
+}
+
+function isHistoryState(value: unknown): value is HistoryState {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.values(value).every((v) => typeof v === "string")
+  );
+}
 
 export default function useHistoryStorage() {
   const [history, setHistory] = useState<HistoryState>({})
