@@ -1,6 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit'
 import { setupListeners } from '@reduxjs/toolkit/query'
-import baseUrlReducer from "@/features/baseQuery"
+import baseUrlReducer from "@/features/baseURL"
 import devToolkitEnhancer from "redux-devtools-expo-dev-plugin"
 // import lockReducer from "@/features/lockSlice"
 

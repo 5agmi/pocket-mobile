@@ -35,3 +35,11 @@ export interface FilterState {
   order: 'ascending' | 'descending'
   dirFirst: boolean
 }
+
+export interface UpdateFilter {
+    (next: FilterState | ((prev: FilterState) => FilterState)): Promise<void>
+}
+
+export interface RenderItemInterface {
+  (items: Record<string, any>): React.JSX.Element | null
+}

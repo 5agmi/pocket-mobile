@@ -1,17 +1,13 @@
 import { useCallback, useEffect, useState } from "react"
 import AsyncStorage from "@react-native-async-storage/async-storage"
-import { FilterState } from "@/types/core"
+import { FilterState, UpdateFilter } from "@/types/core"
 
 const FILTER_KEY = "filter"
 
 const DEFAULT_FILTER: FilterState = {
     type: "name",
     order: "ascending",
-    dirFirst: false,
-}
-
-interface UpdateFilter {
-    (next: FilterState | ((prev: FilterState) => FilterState)): Promise<void>
+    dirFirst: true,
 }
 
 const useFilter = (): [FilterState, UpdateFilter, boolean] => {

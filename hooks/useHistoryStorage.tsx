@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { useDispatch } from "react-redux";
-import { setBaseURL } from "@/features/baseQuery";
+import { setBaseURL } from "@/features/baseURL";
 
 const STORAGE_KEY = "connection_history"
 export type HistoryState = Record<string, string>

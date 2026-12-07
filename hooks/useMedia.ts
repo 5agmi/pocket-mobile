@@ -30,8 +30,10 @@ export default function useMedia() {
     const [data, setData] = useState<DataType[]>([])
     const [hasMore, setHasMore] = useState<boolean>(false)
     const [filter, updateFilter, filterLoading] = useFilter()
-    const offsetRef = useRef(0)
+    const [offset, setOffset] = useState<number>(0)
     const [isRefreshing, setRefreshing] = useState(false)
+    const [refreshCount, setRefreshCount] = useState<number>(0)
+    const loadingRef = useRef<boolean>(false)
 
     const { media } = useLocalSearchParams<{ media?: string[] }>()
     const baseURL = useSelector((state: RootState) => state.baseurl.baseURL)
@@ -40,25 +42,23 @@ export default function useMedia() {
     const newMedia = media?.slice(1) ?? []
     const pathname = newMedia.length === 0 ? '/' : newMedia.join('/')
 
-    const params = {
-        pathname, limit, ...filter,
-        offset: offsetRef.current
-    }
+    const params = { pathname, limit, offset, ...filter }
 
     const fetchData = useCallback(async () => {
-        if (!filter || filterLoading || loading) return
-
         abortControllerRef.current?.abort()
+        if (!filter || filterLoading || loadingRef.current) return
+
         const controller = new AbortController()
         abortControllerRef.current = controller
 
+        loadingRef.current = true
         setLoading(true)
         setIsError(false)
         setError(null)
 
         try {
-            const response = await axios.get(`${baseURL}/media`, { params, signal: controller.signal })
-            const { data, hasMore } = await response.data as FeedResponse
+            const response = await axios.get(`${baseURL}/api/media`, { params, signal: controller.signal })
+            const { data, hasMore } = response.data as FeedResponse
 
             setData(prev => [...prev, ...data])
             setHasMore(hasMore)
@@ -68,32 +68,36 @@ export default function useMedia() {
             setIsError(true)
             setError(getErrorMessage(e))
         } finally {
-            if (abortControllerRef.current === controller) setLoading(false)
+            if (abortControllerRef.current === controller) {
+                loadingRef.current = false
+                setLoading(false)
+                setRefreshing(false)
+            }
         }
-    }, [filter, data])
+    }, [filter, filterLoading, offset, pathname, baseURL, refreshCount])
 
-    const loadMore = async () => {
-        if (!hasMore) return
-
-        offsetRef.current += limit
-        await fetchData()
+    const loadMore = () => {
+        if (loadingRef.current || !hasMore) return
+        setOffset(prev => prev + limit)
     }
 
     useEffect(() => {
-        fetchData()
         return () => {
             abortControllerRef.current?.abort()
         }
     }, [])
 
-    const refresh = async () => {
+    useEffect(() => {
+        fetchData()
+    }, [fetchData])
+
+    const refresh = () => {
         setRefreshing(true)
         setData([])
         setHasMore(false)
-        offsetRef.current = 0
-        await fetchData()
-        setRefreshing(false)
+        setOffset(0)
+        setRefreshCount(prev => prev + 1)
     }
 
-    return { data, filter, loading, isError, error, isRefreshing, updateFilter, refresh, loadMore }
+    return { data, filter, loading, isError, error, isRefreshing, filterLoading, updateFilter, refresh, loadMore }
 }
