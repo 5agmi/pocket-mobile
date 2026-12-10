@@ -5,7 +5,7 @@ import { AppState, Modal, View, Text, Button, StyleSheet, AppStateStatus } from 
 import * as LocalAuthentication from 'expo-local-authentication';
 
 interface PrivacyAndLockGuardProps {
-    children: React.ReactNode;
+    children: ReactNode;
     lockOnStart: boolean;
 }
 

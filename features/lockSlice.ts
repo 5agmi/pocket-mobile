@@ -11,7 +11,7 @@ const initialState: InitialState = {
   isAvailable: { compatibility: false, enrolled: false },
 };
 
-const LOCK_ENABLED_KEY = "isEnable";
+const LOCK_ENABLED_KEY = "lockscreen";
 
 export const setIsEnable = createAsyncThunk<boolean, void>(
   "lock/isEnable",
